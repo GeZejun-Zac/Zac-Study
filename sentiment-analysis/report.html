@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>豆瓣短评情感分析实验报告</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+    --accent-2: #3987e5;
+    --good: #16a34a;
+    --bad: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  .page { max-width: 860px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: .5px; }
+  header .sub { opacity: .9; font-size: 14px; }
+  header .meta { margin-top: 14px; font-size: 13px; opacity: .85; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px 30px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: 19px;
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .no {
+    background: var(--accent);
+    color: #fff;
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; flex: none;
+  }
+  h3 { font-size: 16px; margin: 18px 0 8px; color: #111827; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    background: #eef2ff; color: #3730a3;
+    padding: 1px 6px; border-radius: 4px;
+    font-family: "Consolas", "Menlo", monospace; font-size: 13px;
+  }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  table {
+    border-collapse: collapse; width: 100%;
+    margin: 14px 0; font-size: 14px;
+  }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: center; }
+  th { background: #eff6ff; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  .best { background: #dcfce7 !important; color: #166534; font-weight: 700; }
+  .worst { color: var(--bad); font-weight: 700; }
+
+  .figure { text-align: center; margin: 16px 0 4px; }
+  .figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  .figure .caption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  .highlight {
+    background: #ecfdf5; border: 1px solid #bbf7d0; border-left: 4px solid var(--good);
+    border-radius: 8px; padding: 14px 18px; margin: 14px 0;
+  }
+  .note {
+    background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;
+    border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>豆瓣短评情感分析实验报告</h1>
+  <div class="sub">基于朴素贝叶斯与逻辑回归的三种文本表示对比</div>
+  <div class="meta">
+    <span>数据集：豆瓣《肖申克的救赎》短评</span>
+    <span>样本：437 条（正面 218 / 负面 219）</span>
+    <span>日期：2026-10-19</span>
+  </div>
+</header>
+
+<!-- 一、实验目的 -->
+<section>
+  <h2><span class="no">1</span>实验目的</h2>
+  <p>本实验以豆瓣电影短评文本为对象，完成二分类情感分析（正面 / 负面），重点对比 <b>两种分类模型</b> 与 <b>三种文本表示方法</b> 的组合效果，探究「文本表示」与「分类模型」各自对情感分类准确率的影响，并理解不同特征形式（离散词频 / 连续词向量）对模型假设的适配性。</p>
+  <ul>
+    <li>掌握文本特征提取的三种方式：词频向量、词向量平均、TF-IDF。</li>
+    <li>对比朴素贝叶斯与逻辑回归在不同特征空间上的表现差异。</li>
+    <li>分析特征表示与模型假设之间的匹配关系。</li>
+  </ul>
+</section>
+
+<!-- 二、实验数据 -->
+<section>
+  <h2><span class="no">2</span>实验数据</h2>
+  <p>数据来自豆瓣《肖申克的救赎》短评，共 <b>437 条</b>，正负基本均衡（正面 218 条、负面 219 条）。字段说明如下：</p>
+  <table>
+    <tr><th>字段</th><th>含义</th><th>说明</th></tr>
+    <tr><td><code>评论</code></td><td>短评文本</td><td>用于分词的原始内容</td></tr>
+    <tr><td><code>星级</code></td><td>评分</td><td>1~5 星</td></tr>
+    <tr><td><code>标签</code></td><td>情感标签</td><td>「正面」/「负面」</td></tr>
+  </table>
+  <p class="muted">说明：为保证正负样本均衡，抓取时按 <code>percent_type=h</code>（好评）与 <code>percent_type=l</code>（差评）分开采集。</p>
+  <p>数据按 <code>train_test_split</code> 分层切分，测试集比例 <code>test_size=0.2</code>，随机种子 <code>random_state=42</code>：训练集 349 条、测试集 88 条，训练 / 测试中正负比例保持一致。</p>
+</section>
+
+<!-- 三、实验方法 -->
+<section>
+  <h2><span class="no">3</span>实验方法</h2>
+
+  <h3>3.1 文本表示（三种）</h3>
+  <ol>
+    <li><b>词频向量</b>：<code>CountVectorizer</code>，统计每个 token 在句中出现的次数，得到稀疏非负的计数特征。</li>
+    <li><b>平均词向量</b>：先用 <code>jieba</code> 分词，再逐词查询 fastText 中文词向量 <code>cc.zh.300</code>（300 维），对整句所有 token 的向量求平均作为句向量；词表外（OOV）的复合词退化为其单字向量的平均。得到连续实值特征（含负数）。</li>
+    <li><b>TF-IDF</b>：<code>TfidfVectorizer</code>，在词频基础上乘逆文档频率，抑制「在很多短评中都出现」的通用词的权重。</li>
+  </ol>
+  <p class="muted">注：分词统一使用 jieba，并过滤纯标点 / 数字 token。</p>
+
+  <h3>3.2 分类模型（两种）</h3>
+  <ul>
+    <li><b>朴素贝叶斯</b>：词频 / TF-IDF 特征为非负计数或权重，采用 <code>MultinomialNB</code>（多项式朴素贝叶斯）；平均词向量为连续实值、含负数，不满足多项式分布假设，改用 <code>GaussianNB</code>（高斯朴素贝叶斯）。</li>
+    <li><b>逻辑回归</b>：三种表示均使用 <code>LogisticRegression</code>（<code>max_iter=2000</code>，<code>solver=liblinear</code>）。</li>
+  </ul>
+
+  <h3>3.3 评价指标</h3>
+  <p>二分类任务，采用测试集 <b>准确率</b>（Accuracy，预测正确样本数 / 测试集样本总数）作为评价指标。</p>
+</section>
+
+<!-- 四、实验结果与分析 -->
+<section>
+  <h2><span class="no">4</span>实验结果与分析</h2>
+
+  <h3>4.1 准确率对比</h3>
+  <table>
+    <tr><th>文本表示</th><th>朴素贝叶斯</th><th>逻辑回归</th></tr>
+    <tr><td>① 词频向量</td><td class="best">76.14% (67/88)</td><td>72.73% (64/88)</td></tr>
+    <tr><td>② 平均词向量</td><td class="worst">65.91% (58/88)</td><td class="best">85.23% (75/88)</td></tr>
+    <tr><td>③ TF-IDF</td><td>72.73% (64/88)</td><td>72.73% (64/88)</td></tr>
+  </table>
+
+  <div class="figure">
+    <img src="accuracy_comparison.png" alt="三种文本表示 × 两模型准确率对比">
+    <div class="caption">图 1　三种文本表示 × 两种模型 测试准确率对比</div>
+  </div>
+
+  <div class="highlight">
+    <b>最优组合：② 平均词向量 + 逻辑回归，准确率 85.23%（75/88）。</b>
+  </div>
+
+  <h3>4.2 结果分析</h3>
+  <ol>
+    <li><b>平均词向量 + 逻辑回归效果最好</b>：fastText 词向量蕴含语义信息，句向量平均后是稠密、连续的 300 维特征；逻辑回归对线性可分的高维连续特征拟合能力强，能较好地学习到「好评 / 差评」在词向量空间中的线性分界面。</li>
+    <li><b>平均词向量 + 朴素贝叶斯（GaussianNB）效果最差</b>：GaussianNB 假设各特征服从高斯分布且相互独立，但词向量各维度高度相关、分布也非高斯，模型假设被严重违背；且朴素贝叶斯的「条件独立」假设在连续词向量上比离散词袋更难成立，导致性能明显下降。</li>
+    <li><b>朴素贝叶斯在离散词袋特征上表现稳定</b>：词频 / TF-IDF 特征非负、稀疏，契合 <code>MultinomialNB</code> 的多项式分布假设，类别条件独立近似成立，因此词频上甚至略优于逻辑回归（76.14% vs 72.73%）。</li>
+    <li><b>词频与 TF-IDF 差异不大</b>：本数据集为电影短评，文本长度差异较小，TF-IDF 的权重调整对情感区分带来的增益有限，两者准确率基本持平。</li>
+    <li><b>文本表示的影响大于模型选择</b>：同一模型下，换一种文本表示准确率可从 65.91% 波动到 85.23%（近 20 个百分点）；而同一表示下两模型的差距多在 5 个百分点以内。说明在情感分类中，<b>特征的质量（表示）往往比分类器的选择更关键</b>。</li>
+  </ol>
+
+  <div class="note">
+    <b>关键结论：</b>当使用蕴含语义的稠密词向量时，应选择能利用连续特征的判别式模型（如逻辑回归）；而朴素贝叶斯的优势体现在其假设与离散词袋特征相匹配的场景。本任务中「平均词向量 + 逻辑回归」是最优组合。
+  </div>
+</section>
+
+<!-- 五、结论 -->
+<section>
+  <h2><span class="no">5</span>结论</h2>
+  <p>本实验在 437 条豆瓣短评上，对比了朴素贝叶斯与逻辑回归在词频、平均词向量、TF-IDF 三种表示下的情感分类效果。结果表明：</p>
+  <ul>
+    <li>最优方案为 <b>平均词向量（fastText）+ 逻辑回归</b>，测试准确率达 <b>85.23%</b>；</li>
+    <li>平均词向量对朴素贝叶斯并不友好（GaussianNB 假设不匹配，65.91%）；</li>
+    <li>离散词袋（词频 / TF-IDF）上朴素贝叶斯与逻辑回归差距不大，均约 72%~76%；</li>
+    <li>文本表示的选择对最终效果的影响大于分类器选择。</li>
+  </ul>
+  <p>后续可进一步尝试：扩充训练数据规模、引入 n-gram 或字符级特征、尝试 SVM / 集成模型，以及用词向量加权（如 TF-IDF 加权平均）替代简单平均以进一步提升效果。</p>
+</section>
+
+<!-- 附：运行说明 -->
+<section>
+  <h2><span class="no">6</span>附录：运行说明</h2>
+  <ul>
+    <li>环境：<code>D:\anaconda3\python.exe</code>（含 jieba / gensim / sklearn / pandas / matplotlib）。</li>
+    <li>数据：<code>comments.csv</code>；词向量：<code>D:\fasttext-crawl\cc.zh.300.kv</code>。</li>
+    <li>运行：<code>D:/anaconda3/python.exe sentiment_analysis.py</code>，自动输出 <code>accuracy_result.csv</code> 与 <code>accuracy_comparison.png</code>。</li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>
