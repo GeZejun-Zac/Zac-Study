@@ -1,4 +1,5 @@
 //文件名:exp10-7.cpp
+#include <algorithm>
 #include "seqlist.cpp"					//包含排序顺序表的基本运算算法
 
 int count=1;							//全局变量
@@ -45,7 +46,7 @@ void HeapSort(RecType R[],int n)	//对R[1]到R[n]元素实现堆排序
 	{  	
 		printf("第%d趟排序:",count++);
 		printf(" 交换%d与%d,输出%d ",R[i].key,R[1].key,R[1].key);
-		swap(R[1],R[i]);        //将第一个元素同当前区间内R[1]对换
+		std::swap(R[1],R[i]);        //将第一个元素同当前区间内R[1]对换
 		printf(" 排序结果:");	//输出每一趟的排序结果
 		for (j=1;j<=n;j++)
 			printf("%2d",R[j].key);
@@ -53,6 +54,19 @@ void HeapSort(RecType R[],int n)	//对R[1]到R[n]元素实现堆排序
         Sift(R,1,i-1);     		//筛选R[1]节点,得到i-1个节点的堆
 		printf("筛选调整得到堆:");DispHeap(R,1,i-1);printf("\n");
 	}
+}
+
+// 堆排序使用 1 下标：R[1..n] 存放记录
+void CreateList1(RecType R[],KeyType keys[],int n)
+{
+	for (int i=0;i<n;i++)
+		R[i+1].key=keys[i];
+}
+void DispList1(RecType R[],int n)
+{
+	for (int i=1;i<=n;i++)
+		printf("%d ",R[i].key);
+	printf("\n");
 }
 int main()
 {

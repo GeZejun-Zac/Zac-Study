@@ -6,9 +6,9 @@
       4~5 星 -> 正面，1~2 星 -> 负面，3 星（中性）跳过
 - 用 percent_type 筛选：h=好评 / l=差评，各抓一批，避免正负失衡
 - 登录判定：dbcl2 cookie 存在即已登录；未登录则打开登录页扫码
-- 输出：D:\\sentiment_analysis\\comments.csv（utf-8-sig，列：评论、星级、标签）
+- 输出：../sentiment-analysis/comments.csv（utf-8-sig，列：评论、星级、标签）
 
-运行：E:\\python\\python.exe douban_scraper.py
+运行：python douban_scraper.py
 """
 import csv
 import os
@@ -19,14 +19,14 @@ import time
 from playwright.sync_api import sync_playwright
 
 # ===================== 配置区（改这里） =====================
-USER_DATA_DIR = r"D:\douban_crawler\browser_profile"   # 登录态持久化目录
+USER_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser_profile")  # 登录态持久化目录（本地生成，不入库）
 KIND = "movie"          # movie=电影 / book=图书
 SUBJECT_ID = "1292052"  # 电影《肖申克的救赎》
 TARGET_POS = 200        # 目标好评数
 TARGET_NEG = 200        # 目标差评数
 MAX_PAGES = 40          # 每类最多翻多少页（每页 20 条）
 HEADLESS = True         # 已登录后可用无头模式静默抓取；首次登录请改 False
-OUT_CSV = r"D:\sentiment_analysis\comments.csv"
+OUT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sentiment-analysis", "comments.csv")
 LOGIN_URL = "https://accounts.douban.com/passport/login"
 LOGIN_TIMEOUT = 300
 # ==========================================================

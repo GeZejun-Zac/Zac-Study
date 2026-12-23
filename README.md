@@ -7,8 +7,7 @@
 | 方向 | 做了什么 |
 | --- | --- |
 | [机器学习](machine-learning/) | 完成四项实验：预测财政收入和碳排放、做数据聚类，以及用 LeNet-5 做图像识别。 |
-| [数据可视化](data-visualization/) | 整理 RFM 分析、月度汇总和预测所用的结果数据。 |
-| [台风时空分析](spatiotemporal-typhoon/) | 整理台风时空格局的分析汇报，并保留生成演示文稿的脚本。 |
+| [台风时空分析](spatiotemporal-typhoon/) | 整理台风时空格局的分析汇报与讲解稿。 |
 | [情感分析](sentiment-analysis/) | 保留情感分析实验代码和报告页，方便对照分析过程与结果。 |
 | [网页数据采集](web-scraping/) | 编写豆瓣图书信息采集脚本，仓库只保留代码，不含登录信息或 Cookie。 |
 | [系统动力学](system-dynamics/) | 用 Vensim 搭建人口、库存与管道模型，并完成 Sterman、Chen 和 Bass 模型练习。 |

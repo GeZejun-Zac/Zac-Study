@@ -1,4 +1,4 @@
-//�ļ���:exp10-4.cpp
+#include <algorithm>
 #include "seqlist.cpp"				
 
 void BubbleSort(RecType R[],int n)		
@@ -8,10 +8,10 @@ void BubbleSort(RecType R[],int n)
 	{	exchange=false;					
 		for (j=n-1;j>i;j--)				
 			if (R[j].key<R[j-1].key)	
-			{	samp(R[j],R[j-1]);		
+			{	std::swap(R[j],R[j-1]);		
 				exchange=true;			
 			}
-		printf("  i=%d: ��λԪ��%d����������",i,R[i].key);
+		printf("  i=%d: 本趟结果为:",i);
 		DispList(R,n);
 		if (!exchange)					
 			return;
@@ -24,8 +24,8 @@ int main()
 	RecType R[MAXL];
 	KeyType a[]={6,8,7,9,0,1,3,2,4,5};
 	CreateList(R,a,n);
-	printf("����ǰ:"); DispList(R,n);
+	printf("排序前:"); DispList(R,n);
 	BubbleSort(R,n);
-	printf("�����:"); DispList(R,n);
+	printf("排序前:"); DispList(R,n);
 	return 1;
 }
